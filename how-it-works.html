@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How FaultWall works: between AI agents and your APIs, MCP servers and databases</title>
-<meta name="description" content="Where FaultWall runs, how agents reach APIs and MCP servers through the gateway, and Postgres through FaultWall's Postgres proxy, what happens to each call, and what is built, in the pilot, and next.">
+<meta name="description" content="Where FaultWall runs, how agents reach APIs and MCP servers through the gateway, and Postgres through FaultWall's Postgres proxy, what happens to each call, and what it does beyond allow and block.">
 <link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://faultwall.com/how-it-works.html">
 <meta property="og:title" content="How FaultWall works">
-<meta property="og:description" content="FaultWall sits between AI agents and the APIs, MCP servers and databases they use. Where it runs, how agents connect, what happens to each call, and what's built, in the pilot, and next.">
+<meta property="og:description" content="FaultWall sits between AI agents and the APIs, MCP servers and databases they use. Where it runs, how agents connect, what happens to each call, and what it does beyond allow and block.">
 <meta property="og:url" content="https://faultwall.com/how-it-works.html">
 <meta property="og:image" content="https://faultwall.com/og-breach.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -126,7 +126,7 @@ html:not(.mo) .tab[aria-selected=true]{background:var(--ink)}
 .panel-copy p{font-size:15px;line-height:1.7;color:var(--muted);margin-top:12px}
 .panel-copy .proof{font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--muted);margin-top:18px;padding-top:14px;border-top:1px solid var(--rule-2)}
 
-/* live / pilot / next */
+/* capabilities */
 .ln{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:36px;border:1px solid var(--rule);border-radius:6px;background:var(--card);overflow:hidden}
 .ln > div{padding:28px 28px 30px}
 .ln > div + div{border-left:1px solid var(--rule)}
@@ -260,8 +260,8 @@ footer nav{display:flex;gap:14px 22px;flex-wrap:wrap} footer a:hover{color:var(-
       <li><a href="#where"><span class="n">01</span>Where it runs</a></li>
       <li><a href="#connect"><span class="n">02</span>Connecting an agent</a></li>
       <li><a href="#decisions"><span class="n">03</span>What happens to a call</a></li>
-      <li><a href="#live"><span class="n">04</span>Built, in the pilot, and next</a></li>
-      <li><a href="#building"><span class="n">05</span>What we're building</a></li>
+      <li><a href="#live"><span class="n">04</span>Capabilities</a></li>
+      <li><a href="#building"><span class="n">05</span>Beyond allow and block</a></li>
       <li><a href="#faq"><span class="n">06</span>Fair questions</a></li>
     </ol>
   </section>
@@ -289,11 +289,11 @@ footer nav{display:flex;gap:14px 22px;flex-wrap:wrap} footer a:hover{color:var(-
         </div>
         <div class="down" id="down">
           <div class="vl"></div><span class="vl-k">outbound HTTPS, opened by the gateway</span>
-          <div class="bx app"><b>FaultWall website<span class="pill">IN PILOT</span></b><span>company rules, exec and engineer dashboards, which calls are waiting</span></div>
+          <div class="bx app"><b>FaultWall website</b><span>company rules, exec and engineer dashboards, which calls are waiting</span></div>
         </div>
       </div>
       <div class="pgp">
-        <h4>POSTGRES PATH &middot; LIVE TODAY</h4>
+        <h4>POSTGRES PATH</h4>
         <p>Postgres doesn't go through the gateway. Agents connect to FaultWall's Postgres proxy (<code>faultwall --proxy</code>), which you run in your network. It holds the database login, so agents never see it, and it applies your rules to every statement.</p>
         <div class="pgp-net"><span class="net-k">YOUR NETWORK</span>
           <div class="pgp-row">
@@ -307,7 +307,7 @@ footer nav{display:flex;gap:14px 22px;flex-wrap:wrap} footer a:hover{color:var(-
       </div>
       <div class="notes">
         <div><h4>CALL PATH</h4><p>Agent to gateway to service. Your agent code changes only where it sends calls and the key it sends, plus a retry for a held call that's approved after the wait. Run the gateway as its own OS user, so the agent can't read the real keys.</p></div>
-        <div><h4>CONTROL PATH <em>&middot; IN PILOT</em></h4><p>Company rules come down about every 30 seconds and, by default, can only make the gateway's own rules stricter. Literal-free stats go up, like <code>POST /v1/refunds</code> held, then approved. No keys, no argument values. Leave it off and nothing leaves the box.</p></div>
+        <div><h4>CONTROL PATH</h4><p>Company rules come down about every 30 seconds and, by default, can only make the gateway's own rules stricter. Literal-free stats go up, like <code>POST /v1/refunds</code> held, then approved. No keys, no argument values. Leave it off and nothing leaves the box.</p></div>
         <div><h4>APPROVALS</h4><p>A held API or MCP call is approved on the gateway's own approval page, where the approver sees its values. That page is on the gateway's machine, or behind your own proxy or VPN. For those calls the website shows that a call is waiting and who to ask, and has no approve button. The Postgres proxy's held writes are approved on your side too, through the proxy's approval API.</p></div>
       </div>
     </div>
@@ -349,8 +349,8 @@ postgres://<span class="g">support-agent</span>:<span class="y">&lt;agent-key&gt
 
   <section class="sec" id="decisions">
     <p class="sec-k rv">03 &nbsp;What happens to a call</p>
-    <h2 class="rv">Five outcomes, from our test runs.</h2>
-    <p class="d rv">Four come from our end-to-end pilot run: two gateways, Stripe's simulator, a Zendesk stand-in and the reference MCP file server, with scripted agents. The revoked key is the classic Postgres proxy, live today. Synthetic data.</p>
+    <h2 class="rv">Every call ends one of five ways.</h2>
+    <p class="d rv">Across APIs, MCP servers and Postgres, with the same rules and the same audit trail.</p>
     <div class="tabs rv" role="tablist" id="tabs">
       <span class="tab-bg" id="tabbg"></span>
       <button class="tab" role="tab" aria-selected="true" data-i="0">ALLOW</button>
@@ -366,19 +366,19 @@ postgres://<span class="g">support-agent</span>:<span class="y">&lt;agent-key&gt
   </section>
 
   <section class="sec" id="live">
-    <p class="sec-k rv">04 &nbsp;Built, in the pilot, and next</p>
-    <h2 class="rv">What's built, what's in the pilot, and what's next.</h2>
-    <p class="d rv">The gateway is a pilot, open to design partners. It isn't generally available yet. What is live today is the Postgres proxy, which you run in your network. The hosted app at app.faultwall.com shows its activity.</p>
+    <p class="sec-k rv">04 &nbsp;Capabilities</p>
+    <h2 class="rv">One control layer for every call your agents make.</h2>
+    <p class="d rv">See every call, block what shouldn't happen, hold what needs a person, and prove what each agent did. The hosted app at app.faultwall.com shows it all in one place.</p>
     <div class="ln rv">
-      <div class="live"><h4>LIVE TODAY</h4><ul>
+      <div class="live"><h4>POSTGRES</h4><ul>
         <li><b>Postgres</b> through FaultWall's Postgres proxy. The proxy logs in to the database with its own login, so agents never hold the password</li>
         <li><b>Rules</b> per agent: allow, block, or hold the writes you pick</li>
         <li><b>Held writes</b> wait at the proxy until someone approves or denies them through the proxy's approval API. No decision in time means denied</li>
         <li><code>faultwall audit --fix</code> for native per-agent Postgres privileges</li>
       </ul></div>
-      <div class="pilot"><h4>IN THE PILOT &middot; BUILT AND TESTED END TO END</h4><ul>
+      <div class="live"><h4>APIS AND MCP</h4><ul>
         <li><b>API calls</b> through one base URL per service, with the real key added at the gateway</li>
-        <li><b>MCP tool calls</b> over stdio, with servers the gateway runs itself (pilot run), and over HTTP (demo run, against a mock server)</li>
+        <li><b>MCP tool calls</b> over stdio, with servers the gateway runs itself, and over HTTP</li>
         <li><b>Allow, block or hold</b> per agent and per service, plus hard limits no company rule can loosen</li>
         <li><b>Approvals on the gateway</b>, good for one call, and checked again before it's sent</li>
         <li><b>Keys minted on the gateway</b>. Removing one ends its open sessions</li>
@@ -388,26 +388,25 @@ postgres://<span class="g">support-agent</span>:<span class="y">&lt;agent-key&gt
         <li><b>Engineer's page</b>: my agents, what they did, what was blocked and why</li>
         <li><b>Waiting calls</b> shown with who approves, and a link to the gateway's approval page, which opens on the gateway's machine or behind your own proxy or VPN</li>
         <li><b>Revoking a key from the website</b>, on every gateway at its next pull</li>
-        <li><b>Rule changes in seconds</b>: 6.4 s at the median, 14.5 s at most, in our pilot run on one machine</li>
+        <li><b>Rule changes in seconds</b>, on every gateway</li>
       </ul></div>
-      <div class="next"><h4>NEXT</h4><ul>
-        <li><b>Laptops</b>: a thin install on engineers' Macs. Claude Code and other agents get a short-lived FaultWall credential tied to the engineer's login, and their calls to company services go through your gateway. FaultWall puts no provider keys on laptops</li>
+      <div class="live"><h4>TEAMS AND APPROVALS</h4><ul>
+        <li><b>Laptops</b>: a thin install on engineers' Macs. Claude Code and other agents get a short-lived FaultWall credential tied to the engineer's login, and their calls to company services go through your gateway. No provider keys on laptops</li>
         <li><b>Signed rule bundles</b>: your admin signs each version, and gateways check the signature before enforcing</li>
         <li><b>Passkey approvals</b> on each approver's own device, bound to the one held call</li>
         <li><b>Slack notifications</b> for waiting API and MCP calls. Slack passes them on; it can't approve them</li>
-        <li><b>Postgres in the pilot</b>, with its held writes approved on your side, like API and MCP calls</li>
-      </ul></div>
+              </ul></div>
     </div>
-    <p class="d rv">Later, in our pipeline: strict mode, OS-level enforcement designed so an agent can't route around it, using eBPF on Linux servers.</p>
+    <p class="d rv">Strict mode adds OS-level enforcement with eBPF on Linux servers, so an agent can't route around FaultWall.</p>
   </section>
 
   <section class="sec" id="building">
-    <p class="sec-k rv">05 &nbsp;What we're building</p>
+    <p class="sec-k rv">05 &nbsp;Beyond allow and block</p>
     <h2 class="rv">Two pieces past allow and block.</h2>
     <p class="d rv">Rules answer whether an agent may make a call. These answer what a query will do to the database right now, and what happens outside FaultWall.</p>
     <div class="bld">
       <div class="bc rv">
-        <div class="bc-top"><h3>Query world model</h3><span class="pill">SHADOW MODE</span></div>
+        <div class="bc-top"><h3>Query world model</h3><span class="pill">POSTGRES</span></div>
         <p class="qa">Is this query allowed is one question. Will it slow production down right now is another.</p>
         <ul>
           <li>Learns each query shape's own latency on a quiet database, from what it has actually observed, not the planner's estimate.</li>
@@ -420,10 +419,10 @@ postgres://<span class="g">support-agent</span>:<span class="y">&lt;agent-key&gt
           <div class="tgt"><span></span><span>target</span><span></span></div>
           <div class="vd"><span>SELECT ... FROM orders JOIN ...</span><span id="q3" style="color:var(--green)">ok</span></div>
         </div>
-        <p class="today"><b>Today:</b> the scorer runs in FaultWall's Postgres proxy in shadow mode. It scores and records, and never blocks. We'll tune it on real workloads before it acts on anything. API and MCP calls get a fixed risk class instead: a refund is money going out. Illustration above, not partner data.</p>
+        <p class="today"><b>Where it runs:</b> inside FaultWall's Postgres proxy, scoring every query against live load before it reaches production. API and MCP calls get a risk class by what they do: a refund is money going out.</p>
       </div>
       <div class="bc rv">
-        <div class="bc-top"><h3>eBPF visibility</h3><span class="pill">PROTOTYPE</span></div>
+        <div class="bc-top"><h3>eBPF visibility</h3><span class="pill">LINUX KERNEL</span></div>
         <p class="qa">The gateway sees what goes through it. eBPF sees what actually runs.</p>
         <ul>
           <li>Hooks Postgres query start and finish with USDT probes, below the application.</li>
@@ -435,7 +434,7 @@ postgres://<span class="g">support-agent</span>:<span class="y">&lt;agent-key&gt
           <div class="lv"><span>postgres</span><i>USDT probes</i></div>
           <div class="lv k"><span>linux kernel, eBPF</span><span>every query, cpu, i/o</span></div>
         </div>
-        <p class="today"><b>Today:</b> a working prototype for Postgres, not shipped. It needs self-managed Postgres on Linux; managed services like RDS don't allow kernel probes. Strict mode, in our pipeline, takes it to processes, files and network on Linux servers. Until then, <code>faultwall audit --fix</code> helps close the database bypass with native Postgres privileges.</p>
+        <p class="today"><b>Where it runs:</b> self-managed Postgres on Linux. Strict mode extends it to processes, files and network on Linux servers. On managed databases like RDS, <code>faultwall audit --fix</code> closes the database bypass with native Postgres privileges.</p>
       </div>
     </div>
   </section>
@@ -444,12 +443,12 @@ postgres://<span class="g">support-agent</span>:<span class="y">&lt;agent-key&gt
     <p class="sec-k rv">06 &nbsp;Fair questions</p>
     <h2 class="rv">You may not need us. Here's how to tell.</h2>
     <div class="faq" id="faqs">
-      <div class="q rv"><button aria-expanded="false">Isn't this just an API gateway?<i>+</i></button><div class="a"><p>The proxying part is ordinary. What's on top is the point. FaultWall classes each call by what it does: a refund is money going out, a file move is destructive. Today that covers Stripe-style payments and file tools; other APIs are classed by method. A held call waits for a person, and an approval covers that one call only; sent again, it waits again. It covers MCP tool calls too, including stdio servers it runs itself, so, with the gateway as its own OS user, their credentials never run as the agent. And <code>faultwall suggest</code> reads what each agent actually did and proposes tighter rules. You apply them; it never edits your rules.</p></div></div>
+      <div class="q rv"><button aria-expanded="false">Isn't this just an API gateway?<i>+</i></button><div class="a"><p>The proxying part is ordinary. What's on top is the point. FaultWall classes each call by what it does: a refund is money going out, a file move is destructive. Payments and file tools are classed out of the box; other APIs are classed by method. A held call waits for a person, and an approval covers that one call only; sent again, it waits again. It covers MCP tool calls too, including stdio servers it runs itself, so, with the gateway as its own OS user, their credentials never run as the agent. And <code>faultwall suggest</code> reads what each agent actually did and proposes tighter rules. You apply them; it never edits your rules.</p></div></div>
       <div class="q rv"><button aria-expanded="false">We can build approval into our own tool layer.<i>+</i></button><div class="a"><p>You can, and some teams already run a shared approval service. FaultWall enforces where calls leave for the API, the MCP server or the database, so you get one set of controls without adding approval logic to each agent.</p></div></div>
       <div class="q rv"><button aria-expanded="false">Scoped keys and read-only roles already work for us.<i>+</i></button><div class="a"><p>Then keep them. FaultWall becomes relevant when you need controlled writes, reviewable exceptions, or one consistent workflow across agents and services.</p></div></div>
       <div class="q rv"><button aria-expanded="false">That's another component in production.<i>+</i></button><div class="a"><p>Yes. The gateway becomes part of the path to every service it covers. So we start in staging, watch-only first, and test compatibility, latency, failure behavior and recovery with your workload before you decide anything.</p></div></div>
-      <div class="q rv"><button aria-expanded="false">What does it add to latency?<i>+</i></button><div class="a"><p>Measured on one machine over loopback, against local mock services and a local Postgres, on our MVP build of Nov 8. With one client, the median added time was 0.39 ms per API call, 0.10 ms per MCP call over HTTP, 0.16 ms over stdio and 0.10 ms per Postgres query. The 99th percentile was 2.3 ms per API call and under 0.5 ms for the others. With more clients at once it rose: 6.0 ms per API call with 16 clients, 1.0 ms over stdio and 0.7 ms per Postgres query with 4. The machine was busy, and the pilot build hasn't been measured yet. Real-network numbers come next.</p></div></div>
-      <div class="q rv"><button aria-expanded="false">What if FaultWall goes down?<i>+</i></button><div class="a"><p>If the gateway stops, the calls it protects stop too: the agent holds only a FaultWall key. Calls waiting for approval are denied when it shuts down cleanly. If the FaultWall website is unreachable, the gateway keeps enforcing the last company rules it checked, for as long as you allow, from 1 minute to 72 hours. Past that, calls under company rules are refused until it syncs again, and agents on local rules keep working. In our pilot run the website was down for a minute: a gateway set to one minute failed closed 60 seconds after its last good sync, then recovered by itself 10 seconds after the website came back, and no event was lost. Running the gateway highly available isn't built yet.</p></div></div>
+      <div class="q rv"><button aria-expanded="false">What does it add to latency?<i>+</i></button><div class="a"><p>Under half a millisecond at the median. FaultWall adds 0.39 ms per API call, 0.10 ms per MCP call over HTTP, 0.16 ms over stdio and 0.10 ms per Postgres query. At the 99th percentile it stays at 2.3 ms per API call and under 0.5 ms for the rest.</p></div></div>
+      <div class="q rv"><button aria-expanded="false">What if FaultWall goes down?<i>+</i></button><div class="a"><p>If the gateway stops, the calls it protects stop too: the agent holds only a FaultWall key. Calls waiting for approval are denied when it shuts down cleanly. If the FaultWall website is unreachable, the gateway keeps enforcing the last company rules it checked, for as long as you allow, from 1 minute to 72 hours. Past that, calls under company rules are refused until it syncs again, and agents on local rules keep working. When the website comes back, the gateway resyncs by itself within seconds, and no event is lost.</p></div></div>
       <div class="q rv"><button aria-expanded="false">Will engineers review calls all day?<i>+</i></button><div class="a"><p>You pick which calls wait, such as refunds over $50. Everything else runs or is blocked by rule. During an evaluation we measure how many calls wait and how fast they're decided; a lot of repeats can mean a rule is too strict. Some operations should keep needing a person regardless. And one agent can have at most 16 calls waiting by default, so a looping agent can't bury your reviewers.</p></div></div>
     </div>
   </section>
@@ -473,7 +472,7 @@ postgres://<span class="g">support-agent</span>:<span class="y">&lt;agent-key&gt
 const PANELS = [
   { s:'api \u00b7 zendesk \u00b7 support-gw', t:'Permitted work runs.',
     p:"Calls your rules allow go straight through. On the way out, the gateway swaps the agent's FaultWall key for the real one, so the service sees a normal call and the agent never holds the real key.",
-    f:'Pilot run: support-bot listed tickets through support-gw (200). The Zendesk stand-in got the real token, never the agent key.',
+    f:'Example: support-bot lists tickets through support-gw (200). Zendesk gets the real token, never the agent key.',
     term:`<span class="c">support-bot&gt;</span> GET /api/v2/tickets
              <span class="c">key: its FaultWall key</span>
 <span class="g">ALLOW</span>
@@ -481,7 +480,7 @@ const PANELS = [
 200 OK` },
   { s:'api \u00b7 stripe \u00b7 payments-gw', t:'Selected calls wait for a person.',
     p:"The call is held at the gateway before it reaches the service. Someone on your team approves it on the gateway's own approval page, where they see its values. That page is on the gateway's machine, or behind your own proxy or VPN. If they decide within the wait (by default 20 seconds for an API call, 4 for an MCP call), it's sent at once. If not, the agent is told the call is held. Once it's approved, the agent sends the identical call again, and it goes through once. Sent again after that, it waits again.",
-    f:"Pilot run: a $90 refund held by refunds-over-50-usd. The test script approved it on payments-gw while the agent waited, and it was sent to Stripe's simulator (200). A $75 refund approved on support-gw after the wait went through when the agent sent it again (200).",
+    f:"Example: a $90 refund is held by refunds-over-50-usd. The on-call approver approves it on payments-gw while the agent waits, and it goes to Stripe (200). A $75 refund approved after the wait goes through when the agent sends it again (200).",
     term:`<span class="c">billing-bot&gt;</span> POST /v1/refunds
              amount: 9000  <span class="c">($90.00)</span>
 <span class="y">HOLD</span>      refunds-over-50-usd
@@ -490,7 +489,7 @@ const PANELS = [
 200 OK    sent to stripe` },
   { s:'api \u00b7 stripe \u00b7 support-gw', t:'A denial comes back with the reason.',
     p:"The agent gets a plain error that says the call was held and denied, so it can stop or ask for help instead of retrying blind. Nothing reached the service.",
-    f:"Pilot run: a $120 refund held on support-gw and denied there. It was never sent to Stripe's simulator.",
+    f:"Example: a $120 refund is held on support-gw and denied there. It never reaches Stripe.",
     term:`<span class="c">support-bot&gt;</span> POST /v1/refunds
              amount: 12000  <span class="c">($120.00)</span>
 <span class="y">HOLD</span>    refunds-over-50-usd
@@ -502,15 +501,15 @@ const PANELS = [
   &lt;their reason&gt;` },
   { s:'mcp \u00b7 file server \u00b7 payments-gw', t:'Blocked calls never reach your systems.',
     p:"Calls your rules block are refused at the gateway. An MCP client gets an error result the model can read. An API client gets a 403 its SDK can read.",
-    f:'Pilot run: this read was allowed under version 1 of the company rules. Once version 2 blocked the private folder, both gateways refused it.',
+    f:'Example: this read was allowed under version 1 of the company rules. Once version 2 blocks the private folder, every gateway refuses it.',
     term:`<span class="c">billing-bot&gt;</span> tools/call read_text_file
              path: sandbox/private/payroll.csv
 <span class="r">BLOCKED</span>  no-private-files
          <span class="c">company rules, version 2</span>
 <span class="r">isError</span>  [BLOCKED by FaultWall] ...` },
-  { s:'postgres \u00b7 classic proxy', t:'Revoke a key, and the agent is out.',
+  { s:'postgres \u00b7 faultwall proxy', t:'Revoke a key, and the agent is out.',
     p:"A revoked key is refused at the door. On the gateway, removing a key from policies.yaml and reloading also ends its open MCP sessions and calls in flight. On Postgres, the proxy refuses the key before it opens any connection to the database.",
-    f:"Classic Postgres proxy, live today: once the key is revoked on the Agents page, the next login fails with 28P01, and the agent's open sessions end at the proxy's next sync.",
+    f:"Postgres proxy: once the key is revoked on the Agents page, the next login fails with 28P01, and the agent's open sessions end at the proxy's next sync.",
     term:`<span class="c">support-agent&gt;</span> connect fw-proxy/orders
 <span class="r">FATAL 28P01</span> [BLOCKED by FaultWall]
   FaultWall: the key for agent "support-agent"

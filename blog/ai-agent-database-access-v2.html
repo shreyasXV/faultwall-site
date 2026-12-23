@@ -132,7 +132,7 @@
     <div class="meta">April 2026 · 3 min read</div>
 
     <div class="callout">
-      <p><strong>TL;DR:</strong> Gave an AI agent Postgres credentials. Built a proxy to stop it from doing damage. Red-teamed it with another AI. 674 bypasses, then zero. <a href="https://github.com/shreyasXV/faultwall">GitHub</a></p>
+      <p><strong>TL;DR:</strong> Gave an AI agent Postgres credentials. Built a proxy to stop it from doing damage. Red-teamed it with another AI. 674 bypasses, then zero. <a href="https://github.com/Faultwall-Labs/faultwall">GitHub</a></p>
     </div>
 
     <p>I had a LangChain agent talking to Postgres 16. Claude as the LLM, customer data in the database. It wrote SQL, pulled feedback summaries, joined product tables. Worked fine for three weeks.</p>
@@ -154,7 +154,7 @@
 
     <h2>What I built</h2>
 
-    <p>I built <a href="https://github.com/shreyasXV/faultwall">FaultWall</a>, an inline proxy that sits between your agents and Postgres. It speaks the Postgres wire protocol, parses every query using <a href="https://github.com/pganalyze/pg_query_go">Postgres's own C parser</a> (not regex), and blocks anything that violates policy before it reaches the database.</p>
+    <p>I built <a href="https://github.com/Faultwall-Labs/faultwall">FaultWall</a>, an inline proxy that sits between your agents and Postgres. It speaks the Postgres wire protocol, parses every query using <a href="https://github.com/pganalyze/pg_query_go">Postgres's own C parser</a> (not regex), and blocks anything that violates policy before it reaches the database.</p>
 
     <p>Agents connect to FaultWall. FaultWall connects to Postgres. The agent never gets real database credentials. Each query gets checked against per-agent rules: which tables they can touch, which operations they can run, and a blocklist of 50+ dangerous Postgres functions.</p>
 
@@ -202,7 +202,7 @@
     <p>Start in monitor mode. See what your agents actually do. Dashboard at <code>localhost:8080</code>.</p>
 
     <div class="cta">
-      <a href="https://github.com/shreyasXV/faultwall" class="cta-btn cta-primary">GitHub</a>
+      <a href="https://github.com/Faultwall-Labs/faultwall" class="cta-btn cta-primary">GitHub</a>
       <a href="https://faultwall.com" class="cta-btn cta-secondary">Learn more</a>
       <p>MIT Licensed · ~4000 lines of Go · No telemetry</p>
     </div>

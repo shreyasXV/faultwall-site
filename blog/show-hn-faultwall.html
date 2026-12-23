@@ -168,7 +168,7 @@
     <div class="meta">April 2026 &middot; 4 min read</div>
 
     <div class="callout">
-      <p><strong>TL;DR:</strong> Your AI agent has your database password. You probably don't know what it's running most of the time. FaultWall is a single Go binary that sits in front of Postgres, logs every query per agent, and blocks the ones that break a YAML policy. Around 0.14ms per query on managed PG. MIT licensed. <a href="https://github.com/shreyasXV/faultwall">GitHub</a>.</p>
+      <p><strong>TL;DR:</strong> Your AI agent has your database password. You probably don't know what it's running most of the time. FaultWall is a single Go binary that sits in front of Postgres, logs every query per agent, and blocks the ones that break a YAML policy. Around 0.14ms per query on managed PG. MIT licensed. <a href="https://github.com/Faultwall-Labs/faultwall">GitHub</a>.</p>
     </div>
 
     <p>I gave Cursor direct Postgres access for a few weeks and watched it work. Most of the queries were fine. A few were not. One pinned CPU for three minutes. Another, in a sandbox, tried a cross join across three big tables that would have returned a few hundred million rows before finishing.</p>
@@ -283,7 +283,7 @@
       <div>Self-hosted PG</div>
     </div>
 
-    <p>Also works through pgBouncer in both transaction and session pooling modes. For some managed PG setups you'll need <code>channel_binding=disable</code> in your connection string. That's inherent to any transparent TLS proxy sitting between your driver and Postgres, and every SCRAM-aware driver supports the flag. It's in the <a href="https://github.com/shreyasXV/faultwall#compatibility">compat guide</a>.</p>
+    <p>Also works through pgBouncer in both transaction and session pooling modes. For some managed PG setups you'll need <code>channel_binding=disable</code> in your connection string. That's inherent to any transparent TLS proxy sitting between your driver and Postgres, and every SCRAM-aware driver supports the flag. It's in the <a href="https://github.com/Faultwall-Labs/faultwall#compatibility">compat guide</a>.</p>
 
     <h2>Setup</h2>
 
@@ -303,7 +303,7 @@
     <p>If you're already giving agents DB access, I'd really like to hear what your setup looks like. Especially the parts that make you nervous.</p>
 
     <div class="cta">
-      <a href="https://github.com/shreyasXV/faultwall" class="cta-btn cta-primary">⭐ Star on GitHub</a>
+      <a href="https://github.com/Faultwall-Labs/faultwall" class="cta-btn cta-primary">⭐ Star on GitHub</a>
       <a href="https://faultwall.com" class="cta-btn cta-secondary">Learn more</a>
       <p>MIT &middot; Single Go binary &middot; No telemetry</p>
     </div>
